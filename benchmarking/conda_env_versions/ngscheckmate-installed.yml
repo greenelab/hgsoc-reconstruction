@@ -1,4 +1,4 @@
-name: ngscheckmate_test
+name: ngscheckmate
 channels:
   - bioconda
   - conda-forge
