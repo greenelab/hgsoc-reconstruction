@@ -81,7 +81,7 @@ fi
 # Create each environment
 failed=()
 for yml in "${ymls[@]}"; do
-    name="$(grep -m1 -E '^name:' "$yml" | sed -E 's/^name:[[:space:]]*//; s/[[:space:]]+$//')"
+    name="$(grep -m1 -E '^name:' "$yml" | sed -E 's/^name:[[:space:]]*//; s/[[:space:]]+$//' || true)"
     if [[ -z "$name" ]]; then
         echo "WARNING: no name in $yml, skipping" >&2
         failed+=("$(basename "$yml")")
@@ -92,7 +92,11 @@ for yml in "${ymls[@]}"; do
     if [[ -d "$prefix" ]]; then
         if [[ $FORCE -eq 1 ]]; then
             echo "Removing existing environment $prefix"
-            conda env remove -y -p "$prefix"
+            if ! conda env remove -y -p "$prefix"; then
+                 echo "FAILED to remove: $name" >&2
+                 failed+=("$name")
+                 continue
+            fi
         else
             echo "Skipping $name: $prefix already exists (use -f to recreate)"
             continue
